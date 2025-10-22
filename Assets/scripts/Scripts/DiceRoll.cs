@@ -25,9 +25,8 @@ public class DiceRoller : MonoBehaviour
     public Sprite[] cardFrontSprites; // 5 front images
 
     [Header("Audio")]
-    public AudioSource audioSource;
-    public AudioClip clickSound;
-    public AudioClip voiceLine;
+    public AudioSource audioSource; // Keep for settings toggle, but no direct play
+    // Removed clickSound and voiceLine references
 
     [Header("Dice Physics")]
     public float settleVelocity = 0.05f;
@@ -61,10 +60,6 @@ public class DiceRoller : MonoBehaviour
         if (statusText != null)
             statusText.text = "";
 
-        // 🎧 Play intro voiceline
-        if (audioSource != null && voiceLine != null)
-            StartCoroutine(PlayIntroVoiceLine());
-
         // Setup cards
         foreach (Image img in cardImages)
         {
@@ -72,15 +67,12 @@ public class DiceRoller : MonoBehaviour
             img.transform.localScale = Vector3.one * 3.616f;
             img.raycastTarget = true; // Ensure clickable
 
-            // Add EventTrigger if not present
             EventTrigger trigger = img.gameObject.GetComponent<EventTrigger>();
             if (trigger == null)
                 trigger = img.gameObject.AddComponent<EventTrigger>();
 
-            // Clear old triggers
             trigger.triggers.Clear();
 
-            // Create click entry
             EventTrigger.Entry entry = new EventTrigger.Entry
             {
                 eventID = EventTriggerType.PointerClick
@@ -90,13 +82,6 @@ public class DiceRoller : MonoBehaviour
         }
 
         cardPanelRect = cardPanel.GetComponent<RectTransform>();
-    }
-
-    IEnumerator PlayIntroVoiceLine()
-    {
-        yield return new WaitForSeconds(2f);
-        audioSource.clip = voiceLine;
-        audioSource.Play();
     }
 
     void Update()
@@ -186,7 +171,6 @@ public class DiceRoller : MonoBehaviour
         state = GameState.Reward;
         cardPanel.SetActive(true);
 
-        // Start position (off-screen top)
         Vector2 startPos = new Vector2(0, 1000f);
         Vector2 endPos = Vector2.zero;
 
@@ -195,7 +179,6 @@ public class DiceRoller : MonoBehaviour
 
         cardPanelRect.anchoredPosition = startPos;
 
-        // Reset cards
         foreach (Image img in cardImages)
         {
             img.sprite = cardBackSprite;
@@ -203,7 +186,6 @@ public class DiceRoller : MonoBehaviour
             img.raycastTarget = true;
         }
 
-        // Slide down animation
         while (t < duration)
         {
             t += Time.deltaTime;
@@ -232,7 +214,6 @@ public class DiceRoller : MonoBehaviour
         Vector3 startScale = Vector3.one * 3.616f;
         Vector3 midScale = new Vector3(0, 3.616f, 1);
 
-        // Phase 1: Shrink horizontally
         while (t < duration)
         {
             t += Time.deltaTime;
@@ -241,14 +222,12 @@ public class DiceRoller : MonoBehaviour
             yield return null;
         }
 
-        // Change to front sprite
         int cardIndex = System.Array.IndexOf(cardImages, card);
         if (cardIndex >= 0 && cardIndex < cardFrontSprites.Length)
             card.sprite = cardFrontSprites[cardIndex];
 
-        // Phase 2: Expand and zoom in
         t = 0f;
-        Vector3 targetScale = Vector3.one * 5f; // Zoom in bigger for visibility
+        Vector3 targetScale = Vector3.one * 5f;
         Vector3 targetPos = new Vector3(0, 150, 0);
 
         RectTransform cardRect = card.GetComponent<RectTransform>();
@@ -292,8 +271,8 @@ public class DiceRoller : MonoBehaviour
         hasResult = false;
 
         if (numberText != null) numberText.gameObject.SetActive(false);
-        if (audioSource != null && clickSound != null)
-            audioSource.PlayOneShot(clickSound);
+
+        // Removed audioSource.PlayOneShot(clickSound);
     }
 
     private int DetermineTopFace()

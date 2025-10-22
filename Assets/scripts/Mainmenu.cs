@@ -1,11 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using System.Collections;
+using TMPro;
 
 public class Menu : MonoBehaviour
 {
-    [Header("Background")]
-    public Image backgroundImage;
 
     [Header("Function Buttons (6 Game Functions)")]
     public Button[] functionButtons = new Button[6];
@@ -33,7 +33,9 @@ public class Menu : MonoBehaviour
 
     void Start()
     {
+
         SetupButtons();
+
     }
 
     void SetupButtons()
@@ -72,4 +74,7 @@ public class Menu : MonoBehaviour
         // SceneManager.LoadScene("SettingsScene");
         // Or show a settings panel
     }
+
+    
+
 }
